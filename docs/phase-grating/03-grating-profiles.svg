@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 520" font-family="Arial, sans-serif" font-size="13">
+  <style>
+    .title { font-size: 18px; font-weight: bold; }
+    .name  { font-size: 14px; font-weight: bold; }
+    .small { font-size: 11px; fill:#444; }
+    .sub   { fill:#cfd8dc; stroke:#37474f; stroke-width:1; }
+    .relief{ fill:#90caf9; stroke:#0d47a1; stroke-width:1.2; }
+    .arrow { stroke:#ef6c00; stroke-width:2; fill:none; marker-end:url(#a); }
+    .arrow0{ stroke:#9e9e9e; stroke-width:2; fill:none; marker-end:url(#a); stroke-dasharray:4,3;}
+    .arrowB{ stroke:#2e7d32; stroke-width:2.5; fill:none; marker-end:url(#a); }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+
+  <text x="490" y="28" text-anchor="middle" class="title">相位光栅的四种典型剖面</text>
+
+  <!-- ============ (a) Binary square ============ -->
+  <text x="180" y="65" text-anchor="middle" class="name">(a) 方波 / Binary（矩形浮雕）</text>
+  <rect x="60" y="160" width="240" height="40" class="sub"/>
+  <path d="M60,140 L80,140 L80,160 L100,160 L100,140 L120,140 L120,160 L140,160 L140,140 L160,140 L160,160 L180,160 L180,140 L200,140 L200,160 L220,160 L220,140 L240,140 L240,160 L260,160 L260,140 L280,140 L280,160 L300,160"
+        class="relief"/>
+  <line x1="180" y1="100" x2="180" y2="140" class="arrow"/>
+  <line x1="180" y1="140" x2="120" y2="100" class="arrow"/>
+  <line x1="180" y1="140" x2="240" y2="100" class="arrow"/>
+  <text x="180" y="225" text-anchor="middle" class="small">最易制造（一次光刻+刻蚀）</text>
+  <text x="180" y="240" text-anchor="middle" class="small">±1 级 ≈ 40.5%（h=λ/4 反射）</text>
+  <text x="180" y="255" text-anchor="middle" class="small">用途：位移光栅尺、分束器</text>
+
+  <!-- ============ (b) Sinusoidal ============ -->
+  <text x="490" y="65" text-anchor="middle" class="name">(b) 正弦 / Sinusoidal</text>
+  <rect x="370" y="160" width="240" height="40" class="sub"/>
+  <path d="M370,160
+           Q380,140 390,160 T410,160 T430,160 T450,160 T470,160 T490,160 T510,160 T530,160 T550,160 T570,160 T590,160 T610,160
+           L610,140 L370,140 Z" class="relief" opacity="0.0"/>
+  <path d="M370,160 Q380,135 390,160 T410,160 T430,160 T450,160 T470,160 T490,160 T510,160 T530,160 T550,160 T570,160 T590,160 T610,160"
+        stroke="#0d47a1" stroke-width="1.5" fill="#90caf9"/>
+  <line x1="490" y1="100" x2="490" y2="140" class="arrow"/>
+  <line x1="490" y1="140" x2="430" y2="100" class="arrow"/>
+  <line x1="490" y1="140" x2="550" y2="100" class="arrow"/>
+  <text x="490" y="225" text-anchor="middle" class="small">由两束相干光干涉曝光天然形成</text>
+  <text x="490" y="240" text-anchor="middle" class="small">±1 级 ≈ 33.8%，无高阶杂散光</text>
+  <text x="490" y="255" text-anchor="middle" class="small">用途：高精度位移光栅（HORIBA 全息光栅）</text>
+
+  <!-- ============ (c) Blazed (sawtooth) ============ -->
+  <text x="800" y="65" text-anchor="middle" class="name">(c) 闪耀 / Blazed（锯齿）</text>
+  <rect x="680" y="160" width="240" height="40" class="sub"/>
+  <path d="M680,160 L680,135 L720,160 L720,135 L760,160 L760,135 L800,160 L800,135 L840,160 L840,135 L880,160 L880,135 L920,160 L920,160 Z"
+        class="relief"/>
+  <line x1="800" y1="100" x2="800" y2="148" class="arrow"/>
+  <line x1="800" y1="148" x2="900" y2="105" class="arrowB"/>
+  <line x1="800" y1="148" x2="700" y2="105" class="arrow0"/>
+  <text x="800" y="225" text-anchor="middle" class="small">把能量"闪耀"到指定衍射级</text>
+  <text x="800" y="240" text-anchor="middle" class="small">单级效率可 &gt; 90%（理想情况）</text>
+  <text x="800" y="255" text-anchor="middle" class="small">用途：光谱仪、单色仪（位移用得少）</text>
+
+  <!-- ============ (d) 2D / checkerboard ============ -->
+  <text x="490" y="305" text-anchor="middle" class="name">(d) 二维相位光栅 / 2D phase grating（俯视）</text>
+  <g transform="translate(330,325)">
+    <!-- checkerboard 8x4 -->
+    <g>
+      <rect x="0"   y="0"  width="40" height="40" fill="#90caf9" stroke="#0d47a1"/>
+      <rect x="40"  y="0"  width="40" height="40" fill="#e3f2fd" stroke="#0d47a1"/>
+      <rect x="80"  y="0"  width="40" height="40" fill="#90caf9" stroke="#0d47a1"/>
+      <rect x="120" y="0"  width="40" height="40" fill="#e3f2fd" stroke="#0d47a1"/>
+      <rect x="160" y="0"  width="40" height="40" fill="#90caf9" stroke="#0d47a1"/>
+      <rect x="200" y="0"  width="40" height="40" fill="#e3f2fd" stroke="#0d47a1"/>
+      <rect x="240" y="0"  width="40" height="40" fill="#90caf9" stroke="#0d47a1"/>
+      <rect x="280" y="0"  width="40" height="40" fill="#e3f2fd" stroke="#0d47a1"/>
+
+      <rect x="0"   y="40" width="40" height="40" fill="#e3f2fd" stroke="#0d47a1"/>
+      <rect x="40"  y="40" width="40" height="40" fill="#90caf9" stroke="#0d47a1"/>
+      <rect x="80"  y="40" width="40" height="40" fill="#e3f2fd" stroke="#0d47a1"/>
+      <rect x="120" y="40" width="40" height="40" fill="#90caf9" stroke="#0d47a1"/>
+      <rect x="160" y="40" width="40" height="40" fill="#e3f2fd" stroke="#0d47a1"/>
+      <rect x="200" y="40" width="40" height="40" fill="#90caf9" stroke="#0d47a1"/>
+      <rect x="240" y="40" width="40" height="40" fill="#e3f2fd" stroke="#0d47a1"/>
+      <rect x="280" y="40" width="40" height="40" fill="#90caf9" stroke="#0d47a1"/>
+
+      <rect x="0"   y="80" width="40" height="40" fill="#90caf9" stroke="#0d47a1"/>
+      <rect x="40"  y="80" width="40" height="40" fill="#e3f2fd" stroke="#0d47a1"/>
+      <rect x="80"  y="80" width="40" height="40" fill="#90caf9" stroke="#0d47a1"/>
+      <rect x="120" y="80" width="40" height="40" fill="#e3f2fd" stroke="#0d47a1"/>
+      <rect x="160" y="80" width="40" height="40" fill="#90caf9" stroke="#0d47a1"/>
+      <rect x="200" y="80" width="40" height="40" fill="#e3f2fd" stroke="#0d47a1"/>
+      <rect x="240" y="80" width="40" height="40" fill="#90caf9" stroke="#0d47a1"/>
+      <rect x="280" y="80" width="40" height="40" fill="#e3f2fd" stroke="#0d47a1"/>
+
+      <rect x="0"   y="120" width="40" height="40" fill="#e3f2fd" stroke="#0d47a1"/>
+      <rect x="40"  y="120" width="40" height="40" fill="#90caf9" stroke="#0d47a1"/>
+      <rect x="80"  y="120" width="40" height="40" fill="#e3f2fd" stroke="#0d47a1"/>
+      <rect x="120" y="120" width="40" height="40" fill="#90caf9" stroke="#0d47a1"/>
+      <rect x="160" y="120" width="40" height="40" fill="#e3f2fd" stroke="#0d47a1"/>
+      <rect x="200" y="120" width="40" height="40" fill="#90caf9" stroke="#0d47a1"/>
+      <rect x="240" y="120" width="40" height="40" fill="#e3f2fd" stroke="#0d47a1"/>
+      <rect x="280" y="120" width="40" height="40" fill="#90caf9" stroke="#0d47a1"/>
+    </g>
+    <!-- legend -->
+    <text x="160" y="-8" text-anchor="middle" class="small">深色 = 凸台（高+λ/4），浅色 = 凹槽（同时调制 X、Y 方向相位）</text>
+    <!-- arrows for X / Y -->
+    <line x1="0" y1="180" x2="80" y2="180" stroke="#c62828" stroke-width="1.5" marker-end="url(#a)"/>
+    <text x="40" y="195" text-anchor="middle" class="small" fill="#c62828">X 方向：栅距 Λx</text>
+    <line x1="-15" y1="0" x2="-15" y2="80" stroke="#2e7d32" stroke-width="1.5" marker-end="url(#a)"/>
+    <text x="-50" y="44" class="small" fill="#2e7d32">Y 方向</text>
+    <text x="-50" y="58" class="small" fill="#2e7d32">栅距 Λy</text>
+  </g>
+  <text x="490" y="500" text-anchor="middle" class="small">同时给出 X、Y 两个方向的位移信号 → Heidenhain PP 281、ASML 工件台 grid plate 都是这种</text>
+</svg>

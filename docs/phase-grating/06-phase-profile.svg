@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" font-family="Arial, sans-serif" font-size="13">
+  <style>
+    .title { font-size: 18px; font-weight: bold; }
+    .label { font-size: 13px; }
+    .small { font-size: 11px; fill:#444; }
+    .ax    { stroke:#333; stroke-width:1.2; fill:none; marker-end:url(#a); }
+    .grid  { stroke:#cfd8dc; stroke-dasharray:3,3; stroke-width:1; }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+
+  <text x="450" y="28" text-anchor="middle" class="title">相位光栅"调相"是什么意思 —— 看相位 φ(x)</text>
+
+  <!-- ===== Top: amplitude grating transmittance ===== -->
+  <text x="220" y="70" text-anchor="middle" class="label">振幅光栅的透过率 t(x)</text>
+  <line x1="60"  y1="170" x2="380" y2="170" class="ax"/>
+  <line x1="60"  y1="200" x2="60"  y2="100" class="ax"/>
+  <text x="385" y="174" class="small">x</text>
+  <text x="44"  y="105" class="small">t</text>
+  <text x="44"  y="174" class="small">0</text>
+  <text x="44"  y="135" class="small">1</text>
+  <line x1="60" y1="135" x2="380" y2="135" class="grid"/>
+  <!-- square wave 0/1 -->
+  <path d="M60,170 L100,170 L100,135 L140,135 L140,170 L180,170 L180,135 L220,135 L220,170 L260,170 L260,135 L300,135 L300,170 L340,170 L340,135 L380,135"
+        stroke="#1565c0" stroke-width="2" fill="none"/>
+  <text x="220" y="225" text-anchor="middle" class="small">不透光区段 t=0：能量被吸收</text>
+
+  <!-- ===== Top right: phase grating transmittance + phase ===== -->
+  <text x="680" y="70" text-anchor="middle" class="label">相位光栅的透过率 t(x) = e^{iφ(x)}</text>
+  <line x1="520" y1="170" x2="840" y2="170" class="ax"/>
+  <line x1="520" y1="200" x2="520" y2="100" class="ax"/>
+  <text x="845" y="174" class="small">x</text>
+  <text x="504" y="105" class="small">|t|</text>
+  <text x="504" y="174" class="small">0</text>
+  <text x="504" y="135" class="small">1</text>
+  <!-- amplitude is constant 1 -->
+  <line x1="520" y1="135" x2="840" y2="135" stroke="#1565c0" stroke-width="2"/>
+  <text x="680" y="225" text-anchor="middle" class="small">|t| 始终 = 1：能量没有损失</text>
+
+  <!-- ===== Bottom: phase profile φ(x) ===== -->
+  <text x="450" y="270" text-anchor="middle" class="label">相位光栅的相位剖面 φ(x)（方波相位光栅，相位差 π）</text>
+
+  <line x1="80"  y1="370" x2="820" y2="370" class="ax"/>
+  <line x1="80"  y1="420" x2="80"  y2="290" class="ax"/>
+  <text x="825" y="374" class="small">x</text>
+  <text x="60"  y="295" class="small">φ</text>
+  <text x="60"  y="374" class="small">0</text>
+  <text x="55"  y="332" class="small">π</text>
+  <line x1="80" y1="330" x2="820" y2="330" class="grid"/>
+
+  <!-- square wave phase: 0 / π -->
+  <path d="M80,370 L160,370 L160,330 L240,330 L240,370 L320,370 L320,330 L400,330 L400,370 L480,370 L480,330 L560,330 L560,370 L640,370 L640,330 L720,330 L720,370 L800,370"
+        stroke="#c62828" stroke-width="2.5" fill="none"/>
+
+  <!-- Λ marker -->
+  <line x1="160" y1="395" x2="320" y2="395" stroke="#2e7d32" stroke-width="1"/>
+  <line x1="160" y1="390" x2="160" y2="400" stroke="#2e7d32"/>
+  <line x1="320" y1="390" x2="320" y2="400" stroke="#2e7d32"/>
+  <text x="240" y="412" text-anchor="middle" class="small" fill="#2e7d32">一个周期 Λ</text>
+
+  <text x="450" y="445" text-anchor="middle" class="small" fill="#0d47a1">
+    相位光栅 = "全部透光、但部分区域走过的光程多走半个波长（相位差 π）"
+  </text>
+</svg>

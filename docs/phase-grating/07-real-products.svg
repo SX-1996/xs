@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 540" font-family="Arial, sans-serif" font-size="13">
+  <style>
+    .title { font-size: 18px; font-weight: bold; }
+    .name  { font-size: 14px; font-weight: bold; }
+    .small { font-size: 11px; fill:#444; }
+  </style>
+  <defs>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e3f2fd"/>
+      <stop offset="0.5" stop-color="#bbdefb"/>
+      <stop offset="1" stop-color="#90caf9"/>
+    </linearGradient>
+    <pattern id="lines1d" width="3" height="80" patternUnits="userSpaceOnUse">
+      <rect width="1.5" height="80" fill="#1565c0" opacity="0.55"/>
+    </pattern>
+    <pattern id="grid2d" width="3" height="3" patternUnits="userSpaceOnUse">
+      <rect width="1.2" height="1.2" fill="#1565c0" opacity="0.6"/>
+    </pattern>
+    <linearGradient id="head" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff8e1"/>
+      <stop offset="1" stop-color="#ffe082"/>
+    </linearGradient>
+  </defs>
+
+  <text x="490" y="28" text-anchor="middle" class="title">两种典型形态：一维光栅尺 (1D scale)  vs  二维平面光栅 (2D grid plate)</text>
+
+  <!-- ===== 1D scale ===== -->
+  <text x="240" y="68" text-anchor="middle" class="name">① 一维光栅尺（HORIBA 52024120 / Heidenhain LIP / MagneScale BL 类）</text>
+
+  <!-- substrate -->
+  <rect x="40" y="100" width="400" height="80" fill="url(#glass)" stroke="#0d47a1"/>
+  <!-- grating lines -->
+  <rect x="60" y="120" width="360" height="40" fill="url(#lines1d)"/>
+  <rect x="60" y="120" width="360" height="40" fill="none" stroke="#0d47a1"/>
+
+  <!-- reference marks -->
+  <rect x="50" y="170" width="3" height="6" fill="#c62828"/>
+  <rect x="170" y="170" width="3" height="6" fill="#c62828"/>
+  <rect x="290" y="170" width="3" height="6" fill="#c62828"/>
+  <rect x="410" y="170" width="3" height="6" fill="#c62828"/>
+  <text x="240" y="195" text-anchor="middle" class="small" fill="#c62828">↑ 周期性零位标记（用于绝对参考）</text>
+
+  <!-- reading head -->
+  <g>
+    <rect x="180" y="40" width="120" height="50" rx="6" fill="url(#head)" stroke="#f57f17" stroke-width="1.5"/>
+    <text x="240" y="60" text-anchor="middle" class="small">读数头</text>
+    <text x="240" y="78" text-anchor="middle" class="small">(reading head)</text>
+    <line x1="240" y1="90" x2="240" y2="120" stroke="#ef6c00" stroke-width="2"/>
+  </g>
+
+  <!-- arrow showing motion -->
+  <line x1="60" y1="220" x2="420" y2="220" stroke="#2e7d32" stroke-width="2"/>
+  <polygon points="420,220 410,215 410,225" fill="#2e7d32"/>
+  <polygon points="60,220 70,215 70,225" fill="#2e7d32"/>
+  <text x="240" y="240" text-anchor="middle" class="small" fill="#2e7d32">测量方向（X 轴），行程 50–3000 mm</text>
+
+  <text x="240" y="270" text-anchor="middle" class="small">外形：一根又长又薄的玻璃 / Zerodur 条，表面密密麻麻平行细线</text>
+  <text x="240" y="287" text-anchor="middle" class="small">栅距 0.5 µm – 20 µm，肉眼看到的是彩色"虹彩"</text>
+
+  <!-- ===== 2D grid plate ===== -->
+  <text x="740" y="68" text-anchor="middle" class="name">② 二维平面光栅 (Heidenhain PP281 / ASML 工件台 grid plate)</text>
+
+  <!-- big square grating -->
+  <rect x="540" y="100" width="400" height="190" fill="url(#glass)" stroke="#0d47a1"/>
+  <rect x="560" y="120" width="360" height="150" fill="url(#grid2d)"/>
+  <rect x="560" y="120" width="360" height="150" fill="none" stroke="#0d47a1"/>
+
+  <!-- reading heads on top -->
+  <g>
+    <rect x="600" y="55" width="60" height="45" rx="6" fill="url(#head)" stroke="#f57f17"/>
+    <text x="630" y="78" text-anchor="middle" class="small">头 1</text>
+    <line x1="630" y1="100" x2="630" y2="120" stroke="#ef6c00" stroke-width="2"/>
+
+    <rect x="710" y="55" width="60" height="45" rx="6" fill="url(#head)" stroke="#f57f17"/>
+    <text x="740" y="78" text-anchor="middle" class="small">头 2</text>
+    <line x1="740" y1="100" x2="740" y2="120" stroke="#ef6c00" stroke-width="2"/>
+
+    <rect x="820" y="55" width="60" height="45" rx="6" fill="url(#head)" stroke="#f57f17"/>
+    <text x="850" y="78" text-anchor="middle" class="small">头 3</text>
+    <line x1="850" y1="100" x2="850" y2="120" stroke="#ef6c00" stroke-width="2"/>
+  </g>
+
+  <!-- XY arrows -->
+  <line x1="560" y1="305" x2="660" y2="305" stroke="#c62828" stroke-width="2" marker-end="url(#axA)"/>
+  <line x1="560" y1="305" x2="560" y2="220" stroke="#2e7d32" stroke-width="2" marker-end="url(#axA)"/>
+  <defs>
+    <marker id="axA" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <text x="660" y="318" class="small" fill="#c62828">X</text>
+  <text x="540" y="220" class="small" fill="#2e7d32">Y</text>
+
+  <text x="740" y="345" text-anchor="middle" class="small">外形：一块大的（300+ mm 边长）方形 Zerodur，表面有正交网格</text>
+  <text x="740" y="362" text-anchor="middle" class="small">3 个读数头 → 同时给出 X、Y、绕 Z 转角 θz</text>
+  <text x="740" y="380" text-anchor="middle" class="small" fill="#0d47a1">这就是 ASML 浸没式光刻机工件台底部那块"测尺"</text>
+
+  <!-- ===== Photo legend hint ===== -->
+  <g transform="translate(60,400)">
+    <rect width="860" height="120" rx="6" fill="#fffde7" stroke="#f57f17"/>
+    <text x="20" y="24" class="name" fill="#e65100">看实物照片去哪里？</text>
+    <text x="20" y="48" class="small">• Heidenhain PP 281 官方页（含产品照片和原理图）：</text>
+    <text x="40" y="64" class="small" fill="#0d47a1">  https://www.heidenhain.us/products/linear-encoders/exposed-linear-encoders/pp-281/</text>
+    <text x="20" y="84" class="small">• MagneScale Laserscale 产品系列实物：</text>
+    <text x="40" y="100" class="small" fill="#0d47a1">  https://www.magnescale.com/mgs/product/laserscale/</text>
+  </g>
+</svg>

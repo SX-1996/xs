@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" font-family="Arial, sans-serif" font-size="14">
+  <style>
+    .title { font-size: 18px; font-weight: bold; }
+    .label { font-size: 13px; }
+    .small { font-size: 11px; fill:#555; }
+    .arrow { stroke:#333; stroke-width:1.5; fill:none; marker-end:url(#a); }
+    .wave  { stroke:#1565c0; stroke-width:2; fill:none; }
+    .wave2 { stroke:#c62828; stroke-width:2; fill:none; }
+    .opaque { fill:#222; }
+    .glass  { fill:#bbdefb; stroke:#1565c0; stroke-width:1; }
+    .relief { fill:#90caf9; stroke:#0d47a1; stroke-width:1; }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+
+  <text x="450" y="28" text-anchor="middle" class="title">振幅光栅  vs  相位光栅</text>
+
+  <!-- ===== Left: amplitude grating ===== -->
+  <text x="220" y="60" text-anchor="middle" class="label" font-weight="bold">振幅光栅 (Amplitude grating)</text>
+  <text x="220" y="78" text-anchor="middle" class="small">周期性遮挡 → 部分光被吸收</text>
+
+  <!-- input wave -->
+  <path class="wave" d="M40,140 q15,-20 30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0"/>
+  <text x="40" y="125" class="small">入射光</text>
+
+  <!-- amplitude grating: alternating black & clear -->
+  <g transform="translate(40,165)">
+    <rect x="0"  y="0" width="30" height="40" class="glass"/>
+    <rect x="30" y="0" width="30" height="40" class="opaque"/>
+    <rect x="60" y="0" width="30" height="40" class="glass"/>
+    <rect x="90" y="0" width="30" height="40" class="opaque"/>
+    <rect x="120" y="0" width="30" height="40" class="glass"/>
+    <rect x="150" y="0" width="30" height="40" class="opaque"/>
+    <rect x="180" y="0" width="30" height="40" class="glass"/>
+    <rect x="210" y="0" width="30" height="40" class="opaque"/>
+    <rect x="240" y="0" width="30" height="40" class="glass"/>
+    <rect x="270" y="0" width="30" height="40" class="opaque"/>
+    <rect x="300" y="0" width="30" height="40" class="glass"/>
+    <rect x="330" y="0" width="30" height="40" class="opaque"/>
+  </g>
+  <text x="220" y="225" text-anchor="middle" class="small">黑条吸收光，亮条透光</text>
+
+  <!-- output: chopped beam (partial energy) -->
+  <g transform="translate(40,275)" stroke="#1565c0" stroke-width="2" fill="none">
+    <line x1="15"  y1="0" x2="15"  y2="60"/>
+    <line x1="75"  y1="0" x2="75"  y2="60"/>
+    <line x1="135" y1="0" x2="135" y2="60"/>
+    <line x1="195" y1="0" x2="195" y2="60"/>
+    <line x1="255" y1="0" x2="255" y2="60"/>
+    <line x1="315" y1="0" x2="315" y2="60"/>
+  </g>
+  <text x="220" y="360" text-anchor="middle" class="small">出射：能量损失一半以上</text>
+  <text x="220" y="378" text-anchor="middle" class="small">±1 级最大效率 ≈ 10.1%</text>
+
+  <!-- ===== Right: phase grating ===== -->
+  <text x="680" y="60" text-anchor="middle" class="label" font-weight="bold">相位光栅 (Phase grating)</text>
+  <text x="680" y="78" text-anchor="middle" class="small">周期性厚度变化 → 几乎无吸收，只改变相位</text>
+
+  <!-- input wave -->
+  <path class="wave" d="M500,140 q15,-20 30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0"/>
+  <text x="500" y="125" class="small">入射光</text>
+
+  <!-- phase grating: relief (steps) but all transparent -->
+  <g transform="translate(500,165)">
+    <rect x="0"   y="0"  width="30" height="40" class="glass"/>
+    <rect x="30"  y="-12" width="30" height="52" class="relief"/>
+    <rect x="60"  y="0"  width="30" height="40" class="glass"/>
+    <rect x="90"  y="-12" width="30" height="52" class="relief"/>
+    <rect x="120" y="0"  width="30" height="40" class="glass"/>
+    <rect x="150" y="-12" width="30" height="52" class="relief"/>
+    <rect x="180" y="0"  width="30" height="40" class="glass"/>
+    <rect x="210" y="-12" width="30" height="52" class="relief"/>
+    <rect x="240" y="0"  width="30" height="40" class="glass"/>
+    <rect x="270" y="-12" width="30" height="52" class="relief"/>
+    <rect x="300" y="0"  width="30" height="40" class="glass"/>
+    <rect x="330" y="-12" width="30" height="52" class="relief"/>
+  </g>
+  <text x="680" y="225" text-anchor="middle" class="small">高低台阶都透光，但走过的光程不同</text>
+
+  <!-- output: full beam but phase-shifted alternately -->
+  <path class="wave"  d="M500,310 q7.5,-15 15,0 t15,0"/>
+  <path class="wave2" d="M530,310 q7.5,15 15,0 t15,0"/>
+  <path class="wave"  d="M560,310 q7.5,-15 15,0 t15,0"/>
+  <path class="wave2" d="M590,310 q7.5,15 15,0 t15,0"/>
+  <path class="wave"  d="M620,310 q7.5,-15 15,0 t15,0"/>
+  <path class="wave2" d="M650,310 q7.5,15 15,0 t15,0"/>
+  <path class="wave"  d="M680,310 q7.5,-15 15,0 t15,0"/>
+  <path class="wave2" d="M710,310 q7.5,15 15,0 t15,0"/>
+  <path class="wave"  d="M740,310 q7.5,-15 15,0 t15,0"/>
+  <path class="wave2" d="M770,310 q7.5,15 15,0 t15,0"/>
+  <path class="wave"  d="M800,310 q7.5,-15 15,0 t15,0"/>
+  <path class="wave2" d="M830,310 q7.5,15 15,0 t15,0"/>
+
+  <text x="680" y="360" text-anchor="middle" class="small">出射：能量几乎全保留，只是相位被周期性调制</text>
+  <text x="680" y="378" text-anchor="middle" class="small">±1 级最大效率 ≈ 40.5%（方波）/ 33.8%（正弦）</text>
+
+  <text x="450" y="430" text-anchor="middle" class="label" fill="#c62828">关键差别：振幅光栅"挡光"，相位光栅"延迟光"。</text>
+</svg>

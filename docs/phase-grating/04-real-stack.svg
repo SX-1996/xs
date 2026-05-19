@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" font-family="Arial, sans-serif" font-size="14">
+  <style>
+    .title { font-size: 18px; font-weight: bold; }
+    .label { font-size: 13px; }
+    .small { font-size: 11px; fill:#444; }
+    .dim   { stroke:#c62828; stroke-width:1; fill:none; }
+    .dimT  { fill:#c62828; font-size:12px; }
+  </style>
+  <defs>
+    <pattern id="zerodur" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="10" height="10" fill="#cfd8dc"/>
+      <circle cx="2" cy="3" r="0.6" fill="#90a4ae"/>
+      <circle cx="7" cy="6" r="0.5" fill="#90a4ae"/>
+      <circle cx="4" cy="8" r="0.5" fill="#90a4ae"/>
+    </pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+
+  <text x="450" y="28" text-anchor="middle" class="title">真实反射式相位光栅的分层结构（剖面，垂直方向夸张）</text>
+  <text x="450" y="50" text-anchor="middle" class="small">这是一把 HORIBA / Heidenhain / MagneScale 类型位移光栅的"真实剖面"</text>
+
+  <!-- substrate (Zerodur) -->
+  <rect x="100" y="320" width="700" height="120" fill="url(#zerodur)" stroke="#37474f"/>
+  <text x="450" y="395" text-anchor="middle" class="label">① 超低膨胀玻璃陶瓷衬底（Zerodur / ULE / 微晶玻璃）</text>
+  <text x="450" y="415" text-anchor="middle" class="small">CTE ≤ 1×10⁻⁷/°C    厚度 ~5–15 mm    平面度 &lt; λ/20</text>
+
+  <!-- relief teeth -->
+  <g fill="#90caf9" stroke="#0d47a1">
+    <rect x="120" y="290" width="40" height="30"/>
+    <rect x="200" y="290" width="40" height="30"/>
+    <rect x="280" y="290" width="40" height="30"/>
+    <rect x="360" y="290" width="40" height="30"/>
+    <rect x="440" y="290" width="40" height="30"/>
+    <rect x="520" y="290" width="40" height="30"/>
+    <rect x="600" y="290" width="40" height="30"/>
+    <rect x="680" y="290" width="40" height="30"/>
+    <rect x="760" y="290" width="20" height="30"/>
+  </g>
+  <text x="60" y="305" class="label">②</text>
+  <text x="60" y="320" class="small">浮雕</text>
+  <text x="100" y="475" class="small">② 浮雕层（衬底蚀刻或 SiO₂ 镀膜后图形化），槽深 h = λ/4 ≈ 100–200 nm</text>
+
+  <!-- reflective metal -->
+  <path d="M100,290 L120,290 L120,290 L160,290 L160,320 L200,320 L200,290 L240,290 L240,320 L280,320 L280,290 L320,290 L320,320 L360,320 L360,290 L400,290 L400,320 L440,320 L440,290 L480,290 L480,320 L520,320 L520,290 L560,290 L560,320 L600,320 L600,290 L640,290 L640,320 L680,320 L680,290 L720,290 L720,320 L760,320 L760,290 L780,290"
+        stroke="#fbc02d" stroke-width="4" fill="none"/>
+  <text x="60" y="285" class="label">③</text>
+  <text x="100" y="490" class="small">③ 反射金属层（Al ~80 nm 或 Au/Ag），保形覆盖整个浮雕</text>
+
+  <!-- protective dielectric -->
+  <path d="M100,283 L120,283 L160,283 L160,313 L200,313 L200,283 L240,283 L240,313 L280,313 L280,283 L320,283 L320,313 L360,313 L360,283 L400,283 L400,313 L440,313 L440,283 L480,283 L480,313 L520,313 L520,283 L560,283 L560,313 L600,313 L600,283 L640,283 L640,313 L680,313 L680,283 L720,283 L720,313 L760,313 L760,283 L780,283"
+        stroke="#7e57c2" stroke-width="2" fill="none" stroke-dasharray="4,2"/>
+  <text x="60" y="278" class="label">④</text>
+  <text x="100" y="505" class="small">④ 介质保护膜（SiO₂ / MgF₂，几十 nm），抗氧化、抗污染、可清洁</text>
+
+  <!-- legend -->
+  <g transform="translate(620,80)">
+    <rect x="0" y="0" width="20" height="14" fill="url(#zerodur)" stroke="#37474f"/>
+    <text x="28" y="12" class="small">衬底</text>
+    <rect x="0" y="22" width="20" height="14" fill="#90caf9" stroke="#0d47a1"/>
+    <text x="28" y="34" class="small">浮雕（同质或 SiO₂）</text>
+    <line x1="0" y1="48" x2="20" y2="48" stroke="#fbc02d" stroke-width="4"/>
+    <text x="28" y="52" class="small">金属反射层</text>
+    <line x1="0" y1="65" x2="20" y2="65" stroke="#7e57c2" stroke-width="2" stroke-dasharray="3,2"/>
+    <text x="28" y="69" class="small">介质保护膜</text>
+  </g>
+
+  <!-- dimensions -->
+  <line x1="120" y1="245" x2="200" y2="245" class="dim"/>
+  <line x1="120" y1="240" x2="120" y2="250" class="dim"/>
+  <line x1="200" y1="240" x2="200" y2="250" class="dim"/>
+  <text x="160" y="237" text-anchor="middle" class="dimT">Λ ≈ 833 nm（对应 HORIBA 52024120）</text>
+
+  <line x1="90" y1="290" x2="90" y2="320" class="dim"/>
+  <text x="40" y="310" class="dimT">h ≈ λ/4</text>
+</svg>
