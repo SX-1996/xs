@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一维光栅尺 vs 二维平面光栅 —— 结构·原理·公式·性能 全面对比</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, "Noto Sans SC", "Microsoft YaHei", sans-serif; background:#0a0e1a; color:#e0e6f0; line-height:1.7; }
+.container { max-width:1400px; margin:0 auto; padding:20px; }
+h1 { text-align:center; font-size:2.2em; margin:30px 0 10px; background:linear-gradient(90deg,#4fc3f7,#ab47bc); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+h2 { font-size:1.6em; margin:40px 0 20px; padding-left:16px; border-left:4px solid #4fc3f7; }
+h3 { font-size:1.2em; margin:24px 0 12px; color:#80cbc4; }
+.subtitle { text-align:center; color:#90a4ae; margin-bottom:40px; font-size:0.95em; }
+
+/* Cards & Panels */
+.compare-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin:20px 0; }
+@media(max-width:900px){ .compare-grid { grid-template-columns:1fr; } }
+.card { background:#141b2d; border-radius:12px; padding:24px; border:1px solid #263238; position:relative; overflow:hidden; }
+.card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+.card.blue::before { background:linear-gradient(90deg,#4fc3f7,#0288d1); }
+.card.purple::before { background:linear-gradient(90deg,#ce93d8,#7b1fa2); }
+.card h3 { margin-top:0; }
+.card p, .card li { font-size:0.92em; color:#b0bec5; }
+
+/* SVG diagrams */
+.diagram-wrap { background:#1a2236; border-radius:10px; padding:16px; margin:16px 0; text-align:center; overflow-x:auto; }
+.diagram-wrap svg { max-width:100%; height:auto; }
+
+/* Tables */
+table { width:100%; border-collapse:collapse; margin:16px 0; font-size:0.9em; }
+th, td { padding:10px 14px; border:1px solid #263238; text-align:left; }
+th { background:#1a237e; color:#e3f2fd; font-weight:600; }
+td { background:#141b2d; }
+tr:hover td { background:#1a2744; }
+.highlight { color:#4fc3f7; font-weight:700; }
+.warn { color:#ffab40; }
+
+/* Formula blocks */
+.formula-block { background:#1a2236; border-left:4px solid #7c4dff; border-radius:0 8px 8px 0; padding:16px 20px; margin:16px 0; font-family:"Courier New", monospace; font-size:0.95em; color:#e8eaf6; overflow-x:auto; white-space:pre-wrap; }
+
+/* Badges */
+.badge { display:inline-block; padding:2px 10px; border-radius:12px; font-size:0.78em; font-weight:700; margin-right:6px; }
+.badge-1d { background:#0288d1; color:#fff; }
+.badge-2d { background:#7b1fa2; color:#fff; }
+
+/* TOC */
+.toc { background:#141b2d; border-radius:12px; padding:20px 28px; margin:20px 0; border:1px solid #263238; }
+.toc ul { list-style:none; columns:2; }
+@media(max-width:700px){ .toc ul { columns:1; } }
+.toc li { margin:6px 0; }
+.toc a { color:#4fc3f7; text-decoration:none; }
+.toc a:hover { text-decoration:underline; }
+
+/* Footer */
+.footer { text-align:center; color:#546e7a; margin:60px 0 30px; font-size:0.85em; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>一维光栅尺 vs 二维平面光栅</h1>
+<p class="subtitle">结构 · 检测原理 · 公式推导 · 性能参数 —— 全面对比<br>参考型号：Heidenhain LIP 382 / LIP 6000 / PP 281 · MagneScale BL57 · ASML Grid Plate</p>
+
+<!-- TOC -->
+<nav class="toc">
+<ul>
+<li><a href="#sec1">1. 总览对比表</a></li>
+<li><a href="#sec2">2. 结构剖面对比</a></li>
+<li><a href="#sec3">3. 检测原理 —— 一维</a></li>
+<li><a href="#sec4">4. 检测原理 —— 二维</a></li>
+<li><a href="#sec5">5. 核心公式推导</a></li>
+<li><a href="#sec6">6. 性能参数对比</a></li>
+<li><a href="#sec7">7. 转角容差分析</a></li>
+<li><a href="#sec8">8. 应用场景对比</a></li>
+</ul>
+</nav>
+
+<!-- ==================== Section 1: Overview Table ==================== -->
+<h2 id="sec1">1. 总览对比表</h2>
+<table>
+<tr><th>对比维度</th><th><span class="badge badge-1d">1D</span> 一维光栅尺</th><th><span class="badge badge-2d">2D</span> 二维平面光栅</th></tr>
+<tr><td>典型产品</td><td>Heidenhain LIP 382 / LIP 6000<br>MagneScale BL57 / BH20<br>Renishaw TONiC / RESOLUTE</td><td>Heidenhain PP 281 / KGM 281<br>ASML 工件台 Grid Plate<br>Nikon / Canon 自研 Grid</td></tr>
+<tr><td>光栅类型</td><td>一维相位光栅（平行条纹）</td><td>二维相位光栅（正交网格 / 棋盘格）</td></tr>
+<tr><td>衬底</td><td>Zerodur / ULE / 硼硅玻璃 / 不锈钢带</td><td>Zerodur / ULE 玻璃陶瓷（大面积方形）</td></tr>
+<tr><td>栅距 Λ</td><td>0.128 µm ~ 20 µm</td><td>1 µm ~ 8 µm（Λx = Λy）</td></tr>
+<tr><td>测量自由度</td><td>1 DOF（沿光栅方向 X）</td><td>2~6 DOF（X, Y; 可扩展 Z, θx, θy, θz）</td></tr>
+<tr><td>行程</td><td>50 mm ~ 3040 mm</td><td>68×68 mm ~ 460×460 mm</td></tr>
+<tr><td>分辨率</td><td class="highlight">7.8 pm ~ 1 nm</td><td>0.01 µm ~ 1 nm</td></tr>
+<tr><td>精度</td><td>±0.175 µm/5mm（短周期）<br>±1 µm 全程</td><td>±1 µm 全面积<br>ASML：亚 nm（闭环校正后）</td></tr>
+<tr><td>最大速度</td><td class="highlight">240 m/min (4 m/s)</td><td>0.5 ~ 2 m/s</td></tr>
+<tr><td>扫描方式</td><td>干涉式（±1 级合束）</td><td>干涉式（X/Y 方向分别 ±1 级合束）</td></tr>
+<tr><td>读数头数量</td><td>1 个 / 轴</td><td>1~3 个（共用同一块光栅）</td></tr>
+<tr><td>安装复杂度</td><td>低（对准一个方向）</td><td>高（面内旋转 + XY 对准）</td></tr>
+</table>
+
+<!-- ==================== Section 2: Structure Diagrams ==================== -->
+<h2 id="sec2">2. 结构剖面对比</h2>
+<div class="compare-grid">
+
+<!-- 1D Card -->
+<div class="card blue">
+<h3><span class="badge badge-1d">1D</span> 一维光栅尺 —— 剖面</h3>
+<div class="diagram-wrap">
+<svg viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif" font-size="11">
+  <rect x="40" y="200" width="520" height="60" fill="#263238" stroke="#546e7a"/>
+  <text x="300" y="238" text-anchor="middle" fill="#b0bec5">Zerodur / ULE 衬底 (CTE ≤ 10⁻⁷/°C)</text>
+  <!-- relief teeth -->
+  <g fill="#4fc3f7" stroke="#0288d1">
+    <rect x="60" y="180" width="16" height="20"/>
+    <rect x="92" y="180" width="16" height="20"/>
+    <rect x="124" y="180" width="16" height="20"/>
+    <rect x="156" y="180" width="16" height="20"/>
+    <rect x="188" y="180" width="16" height="20"/>
+    <rect x="220" y="180" width="16" height="20"/>
+    <rect x="252" y="180" width="16" height="20"/>
+    <rect x="284" y="180" width="16" height="20"/>
+    <rect x="316" y="180" width="16" height="20"/>
+    <rect x="348" y="180" width="16" height="20"/>
+    <rect x="380" y="180" width="16" height="20"/>
+    <rect x="412" y="180" width="16" height="20"/>
+    <rect x="444" y="180" width="16" height="20"/>
+    <rect x="476" y="180" width="16" height="20"/>
+    <rect x="508" y="180" width="16" height="20"/>
+    <rect x="540" y="180" width="16" height="20"/>
+  </g>
+  <!-- reflective layer -->
+  <path d="M40,180 L60,180 L60,180 L76,180 L76,200 L92,200 L92,180 L108,180 L108,200 L124,200 L124,180 L140,180 L140,200 L156,200 L156,180 L172,180 L172,200 L188,200 L188,180 L204,180 L204,200 L220,200 L220,180 L236,180 L236,200 L252,200 L252,180 L268,180 L268,200 L284,200 L284,180 L300,180 L300,200 L316,200 L316,180 L332,180 L332,200 L348,200 L348,180 L364,180 L364,200 L380,200 L380,180 L396,180 L396,200 L412,200 L412,180 L428,180 L428,200 L444,200 L444,180 L460,180 L460,200 L476,200 L476,180 L492,180 L492,200 L508,200 L508,180 L524,180 L524,200 L540,200 L540,180 L556,180 L556,200 L560,200" stroke="#ffd54f" stroke-width="2.5" fill="none"/>
+  <!-- labels -->
+  <text x="300" y="170" text-anchor="middle" fill="#ffd54f" font-size="10">Al 反射层 ~80nm</text>
+  <!-- pitch marker -->
+  <line x1="60" y1="275" x2="92" y2="275" stroke="#ef5350" stroke-width="1.5"/>
+  <line x1="60" y1="270" x2="60" y2="280" stroke="#ef5350"/>
+  <line x1="92" y1="270" x2="92" y2="280" stroke="#ef5350"/>
+  <text x="76" y="292" text-anchor="middle" fill="#ef5350" font-size="10">Λ</text>
+  <!-- depth marker -->
+  <line x1="30" y1="180" x2="30" y2="200" stroke="#ef5350" stroke-width="1.5"/>
+  <text x="14" y="193" fill="#ef5350" font-size="9">h=λ/4</text>
+  <!-- reading head -->
+  <rect x="220" y="60" width="160" height="70" rx="6" fill="#1a237e" stroke="#5c6bc0"/>
+  <text x="300" y="85" text-anchor="middle" fill="#e8eaf6" font-size="11">读数头 (Scanning head)</text>
+  <text x="300" y="102" text-anchor="middle" fill="#90a4ae" font-size="9">LD + BS + PD 四象限</text>
+  <!-- beam -->
+  <line x1="300" y1="130" x2="300" y2="180" stroke="#ffb300" stroke-width="1.5" stroke-dasharray="4,2"/>
+  <line x1="300" y1="180" x2="240" y2="130" stroke="#4fc3f7" stroke-width="1.5"/>
+  <line x1="300" y1="180" x2="360" y2="130" stroke="#ce93d8" stroke-width="1.5"/>
+  <text x="225" y="125" fill="#4fc3f7" font-size="9">+1级</text>
+  <text x="360" y="125" fill="#ce93d8" font-size="9">−1级</text>
+  <!-- motion arrow -->
+  <line x1="80" y1="305" x2="520" y2="305" stroke="#66bb6a" stroke-width="2" marker-end="url(#arr1)"/>
+  <defs><marker id="arr1" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#66bb6a"/></marker></defs>
+  <text x="300" y="318" text-anchor="middle" fill="#66bb6a" font-size="10">测量方向 X（单轴）</text>
+</svg>
+</div>
+<p>一维光栅尺：长条形，只有一个方向的平行光栅条纹。读数头沿条纹垂直方向移动。</p>
+<ul>
+<li>衬底：Zerodur / ULE（超高精度）或硼硅玻璃 / 不锈钢带（工业级）</li>
+<li>浮雕层：深度 h = λ/4（方波相位光栅），占空比 ~0.5</li>
+<li>反射层：Al ~80 nm</li>
+<li>保护层：SiO₂ / MgF₂</li>
+<li>尺寸：宽 ~10–30 mm × 长 50–3040 mm × 厚 ~5–15 mm</li>
+</ul>
+</div>
+
+<!-- 2D Card -->
+<div class="card purple">
+<h3><span class="badge badge-2d">2D</span> 二维平面光栅 —— 剖面 / 俯视</h3>
+<div class="diagram-wrap">
+<svg viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif" font-size="11">
+  <!-- substrate -->
+  <rect x="40" y="140" width="320" height="160" fill="#263238" stroke="#546e7a"/>
+  <text x="200" y="235" text-anchor="middle" fill="#b0bec5" font-size="10">Zerodur 衬底</text>
+  <!-- 2D grid (top view representation) -->
+  <g fill="#7c4dff" opacity="0.7">
+    <rect x="55" y="150" width="10" height="10"/>  <rect x="80" y="150" width="10" height="10"/>  <rect x="105" y="150" width="10" height="10"/>  <rect x="130" y="150" width="10" height="10"/>  <rect x="155" y="150" width="10" height="10"/>  <rect x="180" y="150" width="10" height="10"/>  <rect x="205" y="150" width="10" height="10"/>  <rect x="230" y="150" width="10" height="10"/>  <rect x="255" y="150" width="10" height="10"/>  <rect x="280" y="150" width="10" height="10"/>  <rect x="305" y="150" width="10" height="10"/>  <rect x="330" y="150" width="10" height="10"/>
+    <rect x="55" y="175" width="10" height="10"/>  <rect x="80" y="175" width="10" height="10"/>  <rect x="105" y="175" width="10" height="10"/>  <rect x="130" y="175" width="10" height="10"/>  <rect x="155" y="175" width="10" height="10"/>  <rect x="180" y="175" width="10" height="10"/>  <rect x="205" y="175" width="10" height="10"/>  <rect x="230" y="175" width="10" height="10"/>  <rect x="255" y="175" width="10" height="10"/>  <rect x="280" y="175" width="10" height="10"/>  <rect x="305" y="175" width="10" height="10"/>  <rect x="330" y="175" width="10" height="10"/>
+    <rect x="55" y="200" width="10" height="10"/>  <rect x="80" y="200" width="10" height="10"/>  <rect x="105" y="200" width="10" height="10"/>  <rect x="130" y="200" width="10" height="10"/>  <rect x="155" y="200" width="10" height="10"/>  <rect x="180" y="200" width="10" height="10"/>  <rect x="205" y="200" width="10" height="10"/>  <rect x="230" y="200" width="10" height="10"/>  <rect x="255" y="200" width="10" height="10"/>  <rect x="280" y="200" width="10" height="10"/>  <rect x="305" y="200" width="10" height="10"/>  <rect x="330" y="200" width="10" height="10"/>
+    <rect x="55" y="250" width="10" height="10"/>  <rect x="80" y="250" width="10" height="10"/>  <rect x="105" y="250" width="10" height="10"/>  <rect x="130" y="250" width="10" height="10"/>  <rect x="155" y="250" width="10" height="10"/>  <rect x="180" y="250" width="10" height="10"/>  <rect x="205" y="250" width="10" height="10"/>  <rect x="230" y="250" width="10" height="10"/>  <rect x="255" y="250" width="10" height="10"/>  <rect x="280" y="250" width="10" height="10"/>  <rect x="305" y="250" width="10" height="10"/>  <rect x="330" y="250" width="10" height="10"/>
+    <rect x="55" y="275" width="10" height="10"/>  <rect x="80" y="275" width="10" height="10"/>  <rect x="105" y="275" width="10" height="10"/>  <rect x="130" y="275" width="10" height="10"/>  <rect x="155" y="275" width="10" height="10"/>  <rect x="180" y="275" width="10" height="10"/>  <rect x="205" y="275" width="10" height="10"/>  <rect x="230" y="275" width="10" height="10"/>  <rect x="255" y="275" width="10" height="10"/>  <rect x="280" y="275" width="10" height="10"/>  <rect x="305" y="275" width="10" height="10"/>  <rect x="330" y="275" width="10" height="10"/>
+  </g>
+  <!-- axes -->
+  <line x1="40" y1="310" x2="120" y2="310" stroke="#ef5350" stroke-width="2" marker-end="url(#arr2)"/>
+  <line x1="40" y1="310" x2="40" y2="230" stroke="#66bb6a" stroke-width="2" marker-end="url(#arr2)"/>
+  <defs><marker id="arr2" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#90a4ae"/></marker></defs>
+  <text x="125" y="310" fill="#ef5350" font-size="10">X (Λx)</text>
+  <text x="15" y="228" fill="#66bb6a" font-size="10">Y (Λy)</text>
+
+  <!-- Side: cross section -->
+  <g transform="translate(400,0)">
+    <text x="90" y="140" text-anchor="middle" fill="#ce93d8" font-size="11">X 方向剖面</text>
+    <rect x="20" y="220" width="160" height="40" fill="#263238" stroke="#546e7a"/>
+    <!-- binary teeth along X -->
+    <rect x="30" y="200" width="12" height="20" fill="#7c4dff" stroke="#4527a0"/>
+    <rect x="56" y="200" width="12" height="20" fill="#7c4dff" stroke="#4527a0"/>
+    <rect x="82" y="200" width="12" height="20" fill="#7c4dff" stroke="#4527a0"/>
+    <rect x="108" y="200" width="12" height="20" fill="#7c4dff" stroke="#4527a0"/>
+    <rect x="134" y="200" width="12" height="20" fill="#7c4dff" stroke="#4527a0"/>
+    <rect x="160" y="200" width="12" height="20" fill="#7c4dff" stroke="#4527a0"/>
+    <!-- reflective -->
+    <path d="M20,200 L30,200 L30,200 L42,200 L42,220 L56,220 L56,200 L68,200 L68,220 L82,220 L82,200 L94,200 L94,220 L108,220 L108,200 L120,200 L120,220 L134,220 L134,200 L146,200 L146,220 L160,220 L160,200 L172,200 L172,220 L180,220" stroke="#ffd54f" stroke-width="2" fill="none"/>
+    <!-- pitch -->
+    <line x1="30" y1="270" x2="56" y2="270" stroke="#ef5350"/>
+    <text x="43" y="283" text-anchor="middle" fill="#ef5350" font-size="9">Λx</text>
+    <text x="90" y="160" text-anchor="middle" fill="#b0bec5" font-size="10">Y 方向也有同样周期 Λy</text>
+    <text x="90" y="175" text-anchor="middle" fill="#b0bec5" font-size="9">（正交网格 / 棋盘相位格）</text>
+  </g>
+  <!-- reading heads on top -->
+  <rect x="80" y="55" width="60" height="40" rx="5" fill="#1a237e" stroke="#5c6bc0"/>
+  <text x="110" y="78" text-anchor="middle" fill="#e8eaf6" font-size="9">Head 1</text>
+  <rect x="170" y="55" width="60" height="40" rx="5" fill="#1a237e" stroke="#5c6bc0"/>
+  <text x="200" y="78" text-anchor="middle" fill="#e8eaf6" font-size="9">Head 2</text>
+  <rect x="260" y="55" width="60" height="40" rx="5" fill="#1a237e" stroke="#5c6bc0"/>
+  <text x="290" y="78" text-anchor="middle" fill="#e8eaf6" font-size="9">Head 3</text>
+  <line x1="110" y1="95" x2="110" y2="150" stroke="#ffb300" stroke-width="1" stroke-dasharray="3,2"/>
+  <line x1="200" y1="95" x2="200" y2="150" stroke="#ffb300" stroke-width="1" stroke-dasharray="3,2"/>
+  <line x1="290" y1="95" x2="290" y2="150" stroke="#ffb300" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="200" y="115" text-anchor="middle" fill="#ffb300" font-size="9">3 个读数头 → X, Y, θz</text>
+</svg>
+</div>
+<p>二维平面光栅：方形大面积，表面有正交网格。多个读数头同时扫描，可测 X/Y/θz。</p>
+<ul>
+<li>衬底：必须 Zerodur / ULE（面积大，热变形敏感）</li>
+<li>浮雕层：X 方向 + Y 方向正交光栅合成（棋盘格 / 交叉条纹）</li>
+<li>每个读数头独立取 ±1 级 X 或 Y 衍射信号</li>
+<li>尺寸：68×68 mm (PP 281) 到 460×460 mm (ASML NXT)</li>
+<li>3 读数头配置：2 测 X → 可算 θz；1 测 Y（或反之）</li>
+</ul>
+</div>
+</div>
+
+
+<!-- ==================== Section 3: 1D Detection Principle ==================== -->
+<h2 id="sec3">3. 检测原理 —— 一维光栅尺</h2>
+
+<div class="card blue">
+<h3>干涉式扫描原理（Interferential Scanning）</h3>
+<div class="diagram-wrap">
+<svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif" font-size="11">
+  <!-- Light source -->
+  <circle cx="400" cy="30" r="16" fill="#ffb300" stroke="#f57f17" stroke-width="2"/>
+  <text x="400" y="35" text-anchor="middle" fill="#1a237e" font-size="10" font-weight="bold">LD</text>
+  <text x="400" y="55" text-anchor="middle" fill="#b0bec5" font-size="9">λ = 780nm (典型)</text>
+
+  <!-- Beam down -->
+  <line x1="400" y1="46" x2="400" y2="200" stroke="#ffb300" stroke-width="2" stroke-dasharray="5,3"/>
+  <text x="415" y="120" fill="#90a4ae" font-size="9">入射光束</text>
+
+  <!-- Grating surface -->
+  <rect x="100" y="200" width="600" height="10" fill="#4fc3f7" opacity="0.3" stroke="#0288d1"/>
+  <text x="400" y="228" text-anchor="middle" fill="#4fc3f7" font-size="10">相位光栅 (栅距 Λ)</text>
+
+  <!-- +1 order -->
+  <line x1="400" y1="200" x2="250" y2="80" stroke="#4fc3f7" stroke-width="2"/>
+  <text x="300" y="105" fill="#4fc3f7" font-size="10">+1 级衍射</text>
+  <text x="290" y="120" fill="#90a4ae" font-size="9">相位: +2πΔx/Λ</text>
+
+  <!-- -1 order -->
+  <line x1="400" y1="200" x2="550" y2="80" stroke="#ce93d8" stroke-width="2"/>
+  <text x="480" y="105" fill="#ce93d8" font-size="10">−1 级衍射</text>
+  <text x="490" y="120" fill="#90a4ae" font-size="9">相位: −2πΔx/Λ</text>
+
+  <!-- 0 order suppressed -->
+  <line x1="400" y1="200" x2="400" y2="80" stroke="#546e7a" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="400" y="75" text-anchor="middle" fill="#546e7a" font-size="9">0 级 (被抑制)</text>
+
+  <!-- Retro-reflectors / mirrors -->
+  <rect x="220" y="55" width="60" height="20" rx="3" fill="#37474f" stroke="#78909c"/>
+  <text x="250" y="70" text-anchor="middle" fill="#e0e0e0" font-size="8">反射镜</text>
+  <rect x="520" y="55" width="60" height="20" rx="3" fill="#37474f" stroke="#78909c"/>
+  <text x="550" y="70" text-anchor="middle" fill="#e0e0e0" font-size="8">反射镜</text>
+
+  <!-- Return beams to grating (2nd diffraction) -->
+  <line x1="250" y1="75" x2="350" y2="200" stroke="#4fc3f7" stroke-width="1.5" stroke-dasharray="4,2"/>
+  <line x1="550" y1="75" x2="450" y2="200" stroke="#ce93d8" stroke-width="1.5" stroke-dasharray="4,2"/>
+
+  <!-- Combined beam to detector -->
+  <line x1="400" y1="200" x2="400" y2="280" stroke="#66bb6a" stroke-width="2"/>
+  <text x="400" y="298" text-anchor="middle" fill="#66bb6a" font-size="10">合束干涉光</text>
+
+  <!-- Detector array -->
+  <rect x="340" y="305" width="120" height="30" rx="4" fill="#1b5e20" stroke="#66bb6a"/>
+  <text x="400" y="324" text-anchor="middle" fill="#e8f5e9" font-size="10">四象限光电探测 PD</text>
+
+  <!-- Output signals -->
+  <text x="400" y="355" text-anchor="middle" fill="#ffb300" font-size="10">输出：A(0°), B(90°), /A(180°), /B(270°) → Lissajous 圆</text>
+
+  <!-- Movement -->
+  <line x1="130" y1="245" x2="670" y2="245" stroke="#ef5350" stroke-width="1.5" marker-end="url(#arr3)"/>
+  <defs><marker id="arr3" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#ef5350"/></marker></defs>
+  <text x="400" y="260" text-anchor="middle" fill="#ef5350" font-size="9">光栅相对读数头位移 Δx</text>
+</svg>
+</div>
+
+<h3>工作步骤</h3>
+<ol>
+<li><strong>激光照射光栅</strong>：LD 发出单色光（λ ≈ 780 nm 或 632.8 nm）垂直打到相位光栅表面</li>
+<li><strong>产生 ±1 级</strong>：相位光栅把 0 级抑制，能量集中在 +1 和 −1 级（各 ~40%）</li>
+<li><strong>反射/回射</strong>：±1 级光各经一面反射镜折回，再次打到光栅上发生第二次衍射</li>
+<li><strong>合束干涉</strong>：两束光在同一方向合束，形成干涉信号</li>
+<li><strong>相位检测</strong>：四象限 PD 检测干涉条纹的相移，输出正交正弦信号 (sin/cos)</li>
+<li><strong>电子细分</strong>：用 ADC + arctan 运算细分信号相位，得到亚 nm 位移量</li>
+</ol>
+</div>
+
+
+<!-- ==================== Section 4: 2D Detection Principle ==================== -->
+<h2 id="sec4">4. 检测原理 —— 二维平面光栅</h2>
+
+<div class="card purple">
+<h3>二维干涉式编码器原理</h3>
+<div class="diagram-wrap">
+<svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif" font-size="11">
+  <!-- 2D Grating plate -->
+  <rect x="100" y="230" width="400" height="120" fill="#1a2236" stroke="#7c4dff"/>
+  <!-- grid dots -->
+  <g fill="#7c4dff" opacity="0.5">
+    <circle cx="120" cy="260" r="3"/> <circle cx="150" cy="260" r="3"/> <circle cx="180" cy="260" r="3"/> <circle cx="210" cy="260" r="3"/> <circle cx="240" cy="260" r="3"/> <circle cx="270" cy="260" r="3"/> <circle cx="300" cy="260" r="3"/> <circle cx="330" cy="260" r="3"/> <circle cx="360" cy="260" r="3"/> <circle cx="390" cy="260" r="3"/> <circle cx="420" cy="260" r="3"/> <circle cx="450" cy="260" r="3"/> <circle cx="480" cy="260" r="3"/>
+    <circle cx="120" cy="290" r="3"/> <circle cx="150" cy="290" r="3"/> <circle cx="180" cy="290" r="3"/> <circle cx="210" cy="290" r="3"/> <circle cx="240" cy="290" r="3"/> <circle cx="270" cy="290" r="3"/> <circle cx="300" cy="290" r="3"/> <circle cx="330" cy="290" r="3"/> <circle cx="360" cy="290" r="3"/> <circle cx="390" cy="290" r="3"/> <circle cx="420" cy="290" r="3"/> <circle cx="450" cy="290" r="3"/> <circle cx="480" cy="290" r="3"/>
+    <circle cx="120" cy="320" r="3"/> <circle cx="150" cy="320" r="3"/> <circle cx="180" cy="320" r="3"/> <circle cx="210" cy="320" r="3"/> <circle cx="240" cy="320" r="3"/> <circle cx="270" cy="320" r="3"/> <circle cx="300" cy="320" r="3"/> <circle cx="330" cy="320" r="3"/> <circle cx="360" cy="320" r="3"/> <circle cx="390" cy="320" r="3"/> <circle cx="420" cy="320" r="3"/> <circle cx="450" cy="320" r="3"/> <circle cx="480" cy="320" r="3"/>
+  </g>
+  <text x="300" y="370" text-anchor="middle" fill="#7c4dff" font-size="11">二维相位光栅（Λx, Λy 正交网格）</text>
+
+  <!-- Head 1: X measurement -->
+  <rect x="140" y="60" width="100" height="50" rx="6" fill="#0d47a1" stroke="#4fc3f7"/>
+  <text x="190" y="82" text-anchor="middle" fill="#e3f2fd" font-size="10">读数头 1</text>
+  <text x="190" y="97" text-anchor="middle" fill="#80cbc4" font-size="9">测 X</text>
+  <line x1="190" y1="110" x2="190" y2="230" stroke="#4fc3f7" stroke-width="1.5" stroke-dasharray="4,2"/>
+  <line x1="190" y1="230" x2="140" y2="110" stroke="#4fc3f7" stroke-width="1"/>
+  <line x1="190" y1="230" x2="240" y2="110" stroke="#4fc3f7" stroke-width="1"/>
+  <text x="130" y="180" fill="#4fc3f7" font-size="8">+1x</text>
+  <text x="245" y="180" fill="#4fc3f7" font-size="8">−1x</text>
+
+  <!-- Head 2: X measurement (displaced) -->
+  <rect x="300" y="60" width="100" height="50" rx="6" fill="#0d47a1" stroke="#4fc3f7"/>
+  <text x="350" y="82" text-anchor="middle" fill="#e3f2fd" font-size="10">读数头 2</text>
+  <text x="350" y="97" text-anchor="middle" fill="#80cbc4" font-size="9">测 X</text>
+  <line x1="350" y1="110" x2="350" y2="230" stroke="#4fc3f7" stroke-width="1.5" stroke-dasharray="4,2"/>
+
+  <!-- Head 3: Y measurement -->
+  <rect x="440" y="60" width="100" height="50" rx="6" fill="#4a148c" stroke="#ce93d8"/>
+  <text x="490" y="82" text-anchor="middle" fill="#f3e5f5" font-size="10">读数头 3</text>
+  <text x="490" y="97" text-anchor="middle" fill="#ce93d8" font-size="9">测 Y</text>
+  <line x1="490" y1="110" x2="490" y2="230" stroke="#ce93d8" stroke-width="1.5" stroke-dasharray="4,2"/>
+  <line x1="490" y1="230" x2="490" y2="110" stroke="#ce93d8" stroke-width="1"/>
+
+  <!-- Calculation block -->
+  <rect x="570" y="80" width="210" height="150" rx="8" fill="#1a2236" stroke="#546e7a"/>
+  <text x="675" y="105" text-anchor="middle" fill="#ffb300" font-size="11" font-weight="bold">计算</text>
+  <text x="580" y="130" fill="#4fc3f7" font-size="10">X₁ = Head1 输出（X 位移）</text>
+  <text x="580" y="150" fill="#4fc3f7" font-size="10">X₂ = Head2 输出（X 位移）</text>
+  <text x="580" y="170" fill="#ce93d8" font-size="10">Y  = Head3 输出（Y 位移）</text>
+  <text x="580" y="200" fill="#66bb6a" font-size="10">θz = (X₂ − X₁) / D</text>
+  <text x="580" y="220" fill="#90a4ae" font-size="9">D = 两 X 头间距</text>
+
+  <!-- XY arrows on grating -->
+  <line x1="100" y1="395" x2="180" y2="395" stroke="#ef5350" stroke-width="2" marker-end="url(#arr4)"/>
+  <line x1="100" y1="395" x2="100" y2="365" stroke="#66bb6a" stroke-width="2" marker-end="url(#arr4)"/>
+  <defs><marker id="arr4" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#90a4ae"/></marker></defs>
+  <text x="185" y="395" fill="#ef5350" font-size="9">X</text>
+  <text x="85" y="363" fill="#66bb6a" font-size="9">Y</text>
+</svg>
+</div>
+
+<h3>关键区别</h3>
+<table>
+<tr><th>维度</th><th><span class="badge badge-1d">1D</span></th><th><span class="badge badge-2d">2D</span></th></tr>
+<tr><td>衍射方向</td><td>仅 X 方向 ±1 级</td><td>X 方向 ±1 级 <strong>与</strong> Y 方向 ±1 级（同一束光同时产生）</td></tr>
+<tr><td>读数头配置</td><td>1 个 / 每根尺</td><td>2~3 个同时扫描同一块光栅</td></tr>
+<tr><td>冗余/互补</td><td>每轴独立</td><td>2 个 X 头 → 算出 θz（Yaw 转角）</td></tr>
+<tr><td>Abbe 误差</td><td>存在（多轴堆叠时，光栅不在测量点）</td><td><strong>大幅消除</strong>（测量发生在光栅平面，紧贴工件）</td></tr>
+<tr><td>安装对齐</td><td>仅平移方向 + 间隙</td><td>面内旋转角 + X/Y 对齐 + 间隙</td></tr>
+</table>
+
+<h3>二维光栅的衍射光场</h3>
+<p>对于正交 2D 相位光栅（栅距 Λx, Λy），入射光同时产生：</p>
+<div class="formula-block">
+(m,n) 级衍射方向：
+  sin θ_x = m · λ / Λx
+  sin θ_y = n · λ / Λy
+
+编码器只用 (±1, 0) 级测 X，用 (0, ±1) 级测 Y。
+</div>
+</div>
+
+
+<!-- ==================== Section 5: Core Formulas ==================== -->
+<h2 id="sec5">5. 核心公式推导</h2>
+
+<div class="compare-grid">
+<div class="card blue">
+<h3><span class="badge badge-1d">1D</span> 一维光栅编码器公式</h3>
+
+<h3>5.1 光栅方程</h3>
+<div class="formula-block">
+sin θ_m = sin θ_i + m · λ / Λ
+
+m = 衍射级次 (±1)
+θ_i = 入射角 (通常 0°，垂直入射)
+Λ = 栅距
+λ = 光源波长
+</div>
+
+<h3>5.2 相位-位移关系</h3>
+<div class="formula-block">
+光栅位移 Δx 时，m 级衍射光附加相位：
+  Δφ_m = 2π · m · Δx / Λ
+
++1 级：Δφ₊₁ = +2π · Δx / Λ
+−1 级：Δφ₋₁ = −2π · Δx / Λ
+
+两束合束干涉后的相位差：
+  ΔΦ = Δφ₊₁ − Δφ₋₁ = 4π · Δx / Λ
+</div>
+
+<h3>5.3 干涉信号</h3>
+<div class="formula-block">
+I(Δx) = I₀ · [1 + V · cos(4π·Δx/Λ + φ₀)]
+
+V = 干涉对比度 (visibility)
+φ₀ = 初始相位偏移
+
+信号周期（一个完整正弦） = Λ/2
+→ 即光栅移动半个栅距，干涉信号完成一个周期
+</div>
+
+<h3>5.4 分辨率计算</h3>
+<div class="formula-block">
+分辨率 = 信号周期 / 电子细分倍数
+       = (Λ/2) / N
+
+例1：Λ = 8 µm, N = 4096
+  → 分辨率 = 4µm / 4096 = 0.98 nm ≈ 1 nm
+
+例2：Λ = 0.512 µm (LIP 382), N = 2¹⁴ = 16384
+  → 信号周期 = 128 nm
+  → 分辨率 = 128nm / 16384 = 7.8 pm (!)
+</div>
+
+<h3>5.5 最大测量速度</h3>
+<div class="formula-block">
+v_max = f_max · (Λ/2)
+
+f_max = 电子学最大计数频率 (MHz)
+
+例：f_max = 40 MHz, Λ = 8 µm
+  → v_max = 40×10⁶ × 4×10⁻⁶ = 160 m/s = 9600 m/min
+
+实际受限于光电信号带宽，典型 4 m/s (240 m/min)
+</div>
+
+<h3>5.6 精度指标</h3>
+<div class="formula-block">
+系统精度 ≈ √(e_scale² + e_interp² + e_thermal²)
+
+e_scale   = 光栅尺自身刻线误差 (±1 µm 典型)
+e_interp  = 插补误差 (±3 nm, LIP 6000)
+e_thermal = α · ΔT · L
+           α = 衬底 CTE
+           ΔT = 温度变化
+           L = 测量长度
+</div>
+</div>
+
+<div class="card purple">
+<h3><span class="badge badge-2d">2D</span> 二维平面光栅编码器公式</h3>
+
+<h3>5.1 二维光栅方程</h3>
+<div class="formula-block">
+sin θ_x = sin θ_ix + m · λ / Λx
+sin θ_y = sin θ_iy + n · λ / Λy
+
+(m, n) = 衍射级次
+编码器使用：(±1, 0) 测 X；(0, ±1) 测 Y
+</div>
+
+<h3>5.2 相位-位移关系（X 方向）</h3>
+<div class="formula-block">
+光栅在 X 方向位移 Δx：
+  Δφ_X = 4π · Δx / Λx   （同 1D）
+
+光栅在 Y 方向位移 Δy：
+  Δφ_Y = 4π · Δy / Λy   （独立通道）
+
+注意：X 通道对 Y 位移不敏感（正交解耦）
+</div>
+
+<h3>5.3 转角测量（θz / Yaw）</h3>
+<div class="formula-block">
+两个 X 方向读数头（间距 D）：
+  X₁, X₂ 分别为两头的 X 读数
+
+绕 Z 轴转角：
+  θz = arctan[(X₂ − X₁) / D] ≈ (X₂ − X₁) / D  [rad]
+
+角度分辨率：
+  Δθz = ΔX / D
+
+例：ΔX = 1 nm, D = 50 mm
+  → Δθz = 1nm / 50mm = 2×10⁻⁸ rad = 0.004 arcsec
+</div>
+
+<h3>5.4 六自由度扩展（6-DOF）</h3>
+<div class="formula-block">
+增加更多读数头和利用高级衍射级：
+
+X  → 来自 (±1,0) 级相位
+Y  → 来自 (0,±1) 级相位
+Z  → 来自 0 级反射焦距变化 / 或多波长
+θx → Y 方向两头差分 / D_y
+θy → X 方向两头差分 / D_x (不同 Z 面)
+θz → X₁-X₂ / D (如上)
+</div>
+
+<h3>5.5 Abbe 误差消除</h3>
+<div class="formula-block">
+传统多轴堆叠（1D × 2）的 Abbe 误差：
+  ε_Abbe = L_offset · sin(θ_parasitic)
+
+2D 平面光栅的优势：
+  测量点就在光栅平面上（与工件台同平面）
+  → L_offset ≈ 0
+  → ε_Abbe ≈ 0
+
+这是 ASML 从干涉仪切换到平面编码器的核心原因！
+</div>
+
+<h3>5.6 精度指标</h3>
+<div class="formula-block">
+系统精度 ≈ √(e_grating² + e_interp² + e_thermal² + e_cosine²)
+
+e_cosine = 余弦误差 = L·(1-cos θ_tilt)
+         ≈ L·θ²/2 (当光栅面与运动方向有倾斜时)
+
+对于 PP 281：
+  精度 ±1 µm (68×68 mm 范围)
+  细分步距 0.01 µm
+
+对于 ASML grid plate：
+  校正后精度 < 0.5 nm (闭环 + 查找表)
+</div>
+</div>
+</div>
+
+
+<!-- ==================== Section 6: Performance Comparison ==================== -->
+<h2 id="sec6">6. 性能参数详细对比</h2>
+
+<table>
+<tr>
+  <th>参数</th>
+  <th><span class="badge badge-1d">1D</span> 一维光栅尺</th>
+  <th><span class="badge badge-2d">2D</span> 二维平面光栅</th>
+  <th>说明</th>
+</tr>
+<tr>
+  <td><strong>栅距 Λ</strong></td>
+  <td>0.128 µm (LIP 382)<br>0.512 µm (LIP 6000)<br>0.55 µm (MagneScale)<br>4~20 µm (工业级)</td>
+  <td>1 µm (PP 281)<br>1.6 µm (研究型)<br>4~8 µm (ASML)</td>
+  <td>栅距越小，分辨率越高但速度受限</td>
+</tr>
+<tr>
+  <td><strong>信号周期</strong></td>
+  <td>128 nm (LIP 382)<br>256 nm (LIP 6000)<br>400 nm (BL57)</td>
+  <td>0.5 µm (PP 281)<br>2~4 µm (ASML)</td>
+  <td>= Λ/2（双衍射）或 Λ（单衍射）</td>
+</tr>
+<tr>
+  <td><strong>分辨率</strong></td>
+  <td class="highlight">7.8 pm (LIP 382, 14-bit)<br>172 pm (LIP 6000 D+)<br>1 nm (标准配置)</td>
+  <td>10 nm (PP 281 标准)<br>1 nm (高配细分)<br><0.1 nm (ASML 闭环)</td>
+  <td>1D 在极致分辨率上更优</td>
+</tr>
+<tr>
+  <td><strong>插补误差</strong></td>
+  <td>±3 nm (LIP 6000)<br>±5 nm (标准型)</td>
+  <td>±5~10 nm (PP 281)<br>±1 nm (ASML 校正后)</td>
+  <td>1D 由于光路简单，插补更纯净</td>
+</tr>
+<tr>
+  <td><strong>精度（全程）</strong></td>
+  <td>±1 µm / 3040 mm<br>±0.175 µm / 5 mm</td>
+  <td>±1 µm / 68×68 mm<br>±0.5 nm / 全场 (ASML+校正)</td>
+  <td>大范围精度取决于光栅制造 + 温度</td>
+</tr>
+<tr>
+  <td><strong>最大速度 v<sub>max</sub></strong></td>
+  <td class="highlight">4 m/s (240 m/min)<br>LIP 6000 D+</td>
+  <td>0.5~2 m/s (PP 281)<br>~2 m/s (ASML scan)</td>
+  <td>1D 行程长、栅距可做大 → 速度高</td>
+</tr>
+<tr>
+  <td><strong>最大加速度</strong></td>
+  <td>~100 m/s² (无接触)</td>
+  <td>~50 m/s²（面积大，惯量制约）</td>
+  <td>取决于载台驱动，非编码器本身</td>
+</tr>
+<tr>
+  <td><strong>量程</strong></td>
+  <td class="highlight">50 mm ~ 3040 mm（单根）<br>可拼接到更长</td>
+  <td>68×68 mm (PP 281)<br>140 mm Ø (KGM 281)<br>460×460 mm (ASML)</td>
+  <td>1D 长行程；2D 面积受制造限制</td>
+</tr>
+<tr>
+  <td><strong>噪声</strong></td>
+  <td>1 nm RMS (LIP 6000)<br>0.1 nm RMS (LIP 382)</td>
+  <td>~2~5 nm RMS</td>
+  <td>1D 单通道信噪比更优</td>
+</tr>
+<tr>
+  <td><strong>重复性</strong></td>
+  <td>< 1 nm</td>
+  <td>< 5 nm (PP 281)<br>< 0.5 nm (ASML)</td>
+  <td></td>
+</tr>
+<tr>
+  <td><strong>衬底 CTE</strong></td>
+  <td>~0 (Zerodur) ~ 5×10⁻⁶ (钢带)</td>
+  <td>≤ 1×10⁻⁷ /°C (必须 Zerodur)</td>
+  <td>2D 面积大 → 对温度更敏感</td>
+</tr>
+<tr>
+  <td><strong>读数头尺寸</strong></td>
+  <td>~20×10×8 mm (LIP 6000)</td>
+  <td>~30×30×15 mm</td>
+  <td>2D 内有 X/Y 两组光路，稍大</td>
+</tr>
+<tr>
+  <td><strong>成本（相对）</strong></td>
+  <td>1× (基准)</td>
+  <td>3~10× (面积大 + 对准要求高)</td>
+  <td>ASML 级别定制极贵</td>
+</tr>
+</table>
+
+
+<!-- ==================== Section 7: Angular Tolerance ==================== -->
+<h2 id="sec7">7. 转角容差分析</h2>
+
+<p>光栅编码器对读数头与光栅之间的相对角度偏差非常敏感。以下分析 5 个方向的容差：</p>
+
+<div class="diagram-wrap">
+<svg viewBox="0 0 700 280" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif" font-size="11">
+  <!-- Grating plate -->
+  <rect x="100" y="180" width="500" height="15" fill="#4fc3f7" opacity="0.3" stroke="#0288d1"/>
+  <text x="350" y="210" text-anchor="middle" fill="#4fc3f7" font-size="10">光栅面</text>
+  <!-- Reading head -->
+  <rect x="280" y="60" width="140" height="60" rx="6" fill="#1a237e" stroke="#5c6bc0"/>
+  <text x="350" y="95" text-anchor="middle" fill="#e8eaf6" font-size="10">读数头</text>
+  <!-- Gap -->
+  <line x1="350" y1="120" x2="350" y2="180" stroke="#ffd54f" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="370" y="155" fill="#ffd54f" font-size="9">间隙 d</text>
+  <!-- Axes -->
+  <!-- Roll -->
+  <g transform="translate(80,90)">
+    <path d="M0,20 A20,20 0 0 1 20,0" stroke="#ef5350" stroke-width="1.5" fill="none" marker-end="url(#arr5)"/>
+    <text x="-5" y="40" fill="#ef5350" font-size="10">Roll (θx)</text>
+    <text x="-5" y="53" fill="#90a4ae" font-size="8">绕 X 轴旋转</text>
+  </g>
+  <!-- Pitch -->
+  <g transform="translate(550,90)">
+    <path d="M0,20 A20,20 0 0 1 20,0" stroke="#66bb6a" stroke-width="1.5" fill="none" marker-end="url(#arr5)"/>
+    <text x="-5" y="40" fill="#66bb6a" font-size="10">Pitch (θy)</text>
+    <text x="-5" y="53" fill="#90a4ae" font-size="8">绕 Y 轴旋转</text>
+  </g>
+  <!-- Yaw -->
+  <g transform="translate(350,240)">
+    <path d="M-10,10 A15,15 0 0 1 10,10" stroke="#ce93d8" stroke-width="1.5" fill="none" marker-end="url(#arr5)"/>
+    <text x="-20" y="30" fill="#ce93d8" font-size="10">Yaw (θz) 面内旋转</text>
+  </g>
+  <!-- Standoff -->
+  <line x1="200" y1="120" x2="200" y2="180" stroke="#ffb300" stroke-width="2" marker-end="url(#arr5)"/>
+  <text x="180" y="155" fill="#ffb300" font-size="9" text-anchor="end">Standoff (Z)</text>
+  <!-- Offset -->
+  <line x1="490" y1="130" x2="540" y2="130" stroke="#90caf9" stroke-width="2" marker-end="url(#arr5)"/>
+  <text x="545" y="134" fill="#90caf9" font-size="9">Offset (横向偏移)</text>
+  <defs><marker id="arr5" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#90a4ae"/></marker></defs>
+</svg>
+</div>
+
+<table>
+<tr>
+  <th>容差方向</th>
+  <th>定义</th>
+  <th><span class="badge badge-1d">1D</span> 典型容差</th>
+  <th><span class="badge badge-2d">2D</span> 典型容差</th>
+  <th>影响机理</th>
+</tr>
+<tr>
+  <td><strong>Standoff (间隙 Z)</strong></td>
+  <td>读数头到光栅面的距离</td>
+  <td>0.5 ± 0.2 mm (LIP 6000)<br>1.0 ± 0.3 mm (工业型)</td>
+  <td>0.5 ± 0.1 mm (PP 281)</td>
+  <td>偏离焦点 → 信号幅度下降 → 插补误差增大</td>
+</tr>
+<tr>
+  <td><strong>Offset (横向偏移)</strong></td>
+  <td>读数头沿光栅条纹方向的偏移</td>
+  <td>±2 mm (宽容)</td>
+  <td>±1 mm</td>
+  <td>一般影响小（条纹均匀），主要是边缘效应</td>
+</tr>
+<tr>
+  <td><strong>Roll (θx)</strong></td>
+  <td>读数头绕测量方向(X)旋转</td>
+  <td class="highlight">±0.3° ~ ±1°（宽容）</td>
+  <td>±0.3°</td>
+  <td>光路对称设计可补偿大部分 roll</td>
+</tr>
+<tr>
+  <td><strong>Pitch (θy)</strong></td>
+  <td>读数头绕垂直于测量方向(Y)旋转</td>
+  <td class="warn">±0.01° ~ ±0.05°（严格）</td>
+  <td class="warn">±0.01° ~ ±0.03°</td>
+  <td>改变有效栅距 → 余弦误差 e = L(1−cos θy)</td>
+</tr>
+<tr>
+  <td><strong>Yaw (θz)</strong></td>
+  <td>光栅面内旋转（面内角偏差）</td>
+  <td>±0.5° ~ ±1°（宽容）<br>条纹平行→不敏感</td>
+  <td class="warn">±0.01° ~ ±0.05°（严格）<br>X/Y 串扰</td>
+  <td><strong>2D 的关键难点</strong>：yaw 导致 X/Y 信号串扰</td>
+</tr>
+</table>
+
+<div class="card purple" style="margin-top:20px;">
+<h3>为什么 2D 的 Yaw 容差更严格？</h3>
+<div class="formula-block">
+当光栅面内有 θz 偏转时：
+  X_measured = X_true · cos(θz) + Y_true · sin(θz)
+  Y_measured = −X_true · sin(θz) + Y_true · cos(θz)
+
+即 X/Y 信号发生"串扰"（cross-talk）。
+
+例：θz = 0.01° = 1.745×10⁻⁴ rad
+  X 行程 68 mm 时引入的 Y 方向假信号：
+  ΔY_error = 68mm × sin(0.01°) ≈ 11.9 µm
+
+→ 必须严格控制面内角，或者在标定时用旋转矩阵补偿。
+</div>
+<p>对比 1D：条纹是平行直线，面内旋转只改变"有效条纹"的偏移但不改变相位读数方向，所以容差宽松得多。</p>
+</div>
+
+<div class="card blue" style="margin-top:20px;">
+<h3>余弦误差（Pitch 方向倾斜）</h3>
+<div class="formula-block">
+当光栅相对运动方向有 pitch 角 θy 时：
+  实际光栅移动量 = Δx / cos(θy)
+  测量值 = Δx · cos(θy)
+
+余弦误差：
+  e_cosine = Δx · (1 − cos θy) ≈ Δx · θy²/2
+
+例：Δx = 100 mm, θy = 0.01° = 1.745×10⁻⁴ rad
+  e = 100mm × (1.745e-4)² / 2 = 1.5 nm
+
+→ 对于 nm 级精度，pitch 必须控制在 ±0.01° 以内。
+</div>
+<p>这个限制对 1D 和 2D 都适用，但 2D 由于面积大、平面度要求高，实际更难保证。</p>
+</div>
+
+
+<!-- ==================== Section 8: Application Scenarios ==================== -->
+<h2 id="sec8">8. 应用场景对比</h2>
+
+<div class="compare-grid">
+<div class="card blue">
+<h3><span class="badge badge-1d">1D</span> 一维光栅尺的典型应用</h3>
+<ul>
+<li><strong>光刻机掩模台</strong>：长行程、高速扫描方向 (Heidenhain LIP 382)</li>
+<li><strong>精密直线电机</strong>：半导体检测设备、AOI 检测机</li>
+<li><strong>CNC 机床</strong>：直线轴反馈 (3 m 行程)</li>
+<li><strong>原子力显微镜 (AFM) 载台</strong>：pm 级位移监测</li>
+<li><strong>天文望远镜镜面致动器</strong>：pm 级间距控制</li>
+<li><strong>坐标测量机 (CMM)</strong>：三轴独立反馈</li>
+</ul>
+<h3>优势场景</h3>
+<p>需要<strong>超长行程</strong>（> 500 mm）或<strong>超高速</strong>（> 2 m/s）或<strong>极致分辨率</strong>（pm 级）的单轴测量。</p>
+</div>
+
+<div class="card purple">
+<h3><span class="badge badge-2d">2D</span> 二维平面光栅的典型应用</h3>
+<ul>
+<li><strong>光刻机工件台 (Wafer stage)</strong>：ASML NXT/NXE 的 6-DOF 位置反馈</li>
+<li><strong>光刻机掩模台 (Reticle stage)</strong>：替代激光干涉仪</li>
+<li><strong>电子束直写机载台</strong>：超高精度 XY 定位</li>
+<li><strong>晶圆级键合机</strong>：对准 + 位移监测</li>
+<li><strong>FPD 面板检测</strong>：大面积 XY 扫描台</li>
+<li><strong>精密龙门双驱</strong>：双头测 yaw，实时补偿</li>
+</ul>
+<h3>优势场景</h3>
+<p>需要在<strong>一个平面内同时精密测量 X/Y/θz</strong>，消除 Abbe 误差，且行程 < 500 mm 的场合。</p>
+</div>
+</div>
+
+<!-- Final summary -->
+<div class="card blue" style="border:1px solid #4fc3f7; margin-top:30px;">
+<h3 style="color:#ffb300;">一句话总结</h3>
+<table>
+<tr><th>如果你需要...</th><th>选择</th></tr>
+<tr><td>单轴超长行程 + 极致分辨率 + 高速</td><td class="highlight">一维光栅尺 (LIP 6000 / BL57)</td></tr>
+<tr><td>平面 XY + 消除 Abbe + 测 Yaw</td><td class="highlight">二维平面光栅 (PP 281 / Grid Plate)</td></tr>
+<tr><td>6-DOF 全自由度闭环</td><td class="highlight">二维平面光栅 + 多头扩展</td></tr>
+<tr><td>成本敏感 / 工业 CNC</td><td>一维光栅尺 (工业级 20 µm 栅距)</td></tr>
+<tr><td>光刻机下一代工件台</td><td>二维平面光栅 + 自校正算法 (ASML 路线)</td></tr>
+</table>
+</div>
+
+<!-- References -->
+<div style="margin-top:40px; padding:20px; background:#141b2d; border-radius:10px; border:1px solid #263238;">
+<h3 style="color:#90a4ae;">参考来源</h3>
+<ol style="color:#78909c; font-size:0.85em;">
+<li>Heidenhain LIP 6000 产品页: <a href="https://www.heidenhain.us/products/linear-encoders/exposed-linear-encoders/lip-6000-series/" style="color:#4fc3f7;">heidenhain.us/lip-6000</a></li>
+<li>Heidenhain PP 281 产品页: <a href="https://www.heidenhain.us/products/linear-encoders/exposed-linear-encoders/pp-281/" style="color:#4fc3f7;">heidenhain.us/pp-281</a></li>
+<li>MagneScale BL57: <a href="https://www.magnescale.com/en/products/bl57/" style="color:#4fc3f7;">magnescale.com/bl57</a></li>
+<li>LIP 382 pm-level resolution: Harvard ADS, SPIE 2016 (doi:10.1117/12.2232837)</li>
+<li>MIT Space Nanotech Lab - Phase Grating Efficiency: <a href="http://snl.mit.edu/?page_id=314" style="color:#4fc3f7;">snl.mit.edu</a></li>
+<li>High resolution planar encoder (Rev. Sci. Instrum. 76, 085110, 2005): <a href="https://pubs.aip.org/aip/rsi/article/76/8/085110/823510/" style="color:#4fc3f7;">doi.org/10.1063/1.2012967</a></li>
+<li>Sensors 2022, "Ultra-Precision Absolute-Type Multi-DOF Grating Encoder": <a href="https://mdpi.com/1424-8220/22/23/9047" style="color:#4fc3f7;">MDPI Sensors</a></li>
+<li>Sensors 2025, "Grating Encoder Technologies for Multi-DOF": <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12526758/" style="color:#4fc3f7;">PMC/NIH</a></li>
+</ol>
+</div>
+
+<p class="footer">
+  Created for SX-1996/xs · Phase Grating Documentation · 2025<br>
+  Content was rephrased for compliance with licensing restrictions.
+</p>
+
+</div><!-- /.container -->
+</body>
+</html>
